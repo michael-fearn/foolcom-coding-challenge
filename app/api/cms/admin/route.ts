@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { publishCorrection } from "@/lib/cmsMock";
+import { setCachedArticle } from "@/lib/cache";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.searchParams.get("publish-correction");
@@ -20,6 +21,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: 404 },
     );
   }
+
+  setCachedArticle(article)
 
   return NextResponse.json({
     published: article.path,

@@ -1,3 +1,4 @@
+import { getCachedArticle, setCachedArticle } from "@/lib/cache";
 import { ArticleData, ArticleIndexData } from "@/types/article";
 
 const CMS_BASE_URL =
@@ -7,11 +8,18 @@ export async function getArticle(
   path: string,
   source?: string,
 ): Promise<ArticleData> {
+  const cached = await getCachedArticle(path)
+
+  if (cached) return cached;
+
   const url = new URL(`${CMS_BASE_URL}/content/${path}`);
   if (source) url.searchParams.set("source", source);
- 
+
   const response = await fetch(url, { cache: "no-store" });
-  return response.json();
+  const article = await response.json() as unknown as ArticleData;
+  // TODO: Validation, reject writing a corrupt article
+  await setCachedArticle(article)
+  return article
 }
 
 export async function getArticleIndex(): Promise<ArticleIndexData> {
