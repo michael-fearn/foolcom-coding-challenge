@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { logger } from "@/lib/logger";
 import { getArticle } from "@/services/articleService";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,19 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const { source } = await searchParams;
+  const path = slug.join("/");
 
-  const article = await getArticle(slug.join("/"), source);
-  
+  const article = await getArticle(path, source);
+  logger.debug(
+    {
+      event: "article_metadata.loaded",
+      path,
+      source,
+      version: article.version,
+    },
+    "Article metadata loaded",
+  );
+
   return {
     title: `${article.headline} | The Motley Fool`,
     description: article.summary,
@@ -35,8 +46,18 @@ export async function generateMetadata({
 export default async function ArticlePage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const { source } = await searchParams;
+  const path = slug.join("/");
 
-  const article = await getArticle(slug.join("/"), source);
+  const article = await getArticle(path, source);
+  logger.info(
+    {
+      event: "article_page.loaded",
+      path,
+      source,
+      version: article.version,
+    },
+    "Article page loaded",
+  );
 
   return (
     <article className="mx-auto w-full max-w-2xl px-6 py-12">
